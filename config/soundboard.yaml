@@ -1,0 +1,18 @@
+title: "Twilight Imperium Soundboard"
+buttons_horizontal: 4
+buttons:
+  - text: "Ahhh!"
+    soundfile: "ahhh.mp3"
+    text_color: "#f0f0f0"
+    button_color: "#8b4513"
+  - text: "Bruh"
+    soundfile: "bruh.mp3"
+    button_color: "#4a5568"
+  - text: "Strategy"
+    soundfile: "strategy.wav"
+    image: "strategy.png"
+    button_color: "#553c9a"
+  - text: "Victory"
+    soundfile: "victory.wav"
+    text_color: "#ffd700"
+    button_color: "#276749"
