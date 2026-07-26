@@ -1,5 +1,4 @@
 title: "Twilight Imperium Soundboard"
-buttons_horizontal: 4
 buttons:
   - text: "Ahhh!"
     soundfile: "ahhh.mp3"
@@ -8,11 +7,11 @@ buttons:
   - text: "Bruh"
     soundfile: "bruh.mp3"
     button_color: "#4a5568"
-  - text: "Strategy"
+  - text: "Beep - 222hz"
     soundfile: "strategy.wav"
-    image: "strategy.png"
+    text_color: "#c72c6a"
     button_color: "#553c9a"
-  - text: "Victory"
+  - text: "Boop - 275hz"
     soundfile: "victory.wav"
     text_color: "#ffd700"
     button_color: "#276749"

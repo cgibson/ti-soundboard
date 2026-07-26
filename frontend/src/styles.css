@@ -106,6 +106,7 @@ body {
 
 .soundboard-grid {
   display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
   gap: 1rem;
 }
 
@@ -150,18 +151,321 @@ body {
   padding: 2rem;
 }
 
-@media (max-width: 720px) {
-  .soundboard-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-  }
+/* ── Pitch bar ────────────────────────────── */
 
+.pitch-bar {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  background: rgba(15, 23, 42, 0.85);
+  border: 1px solid var(--surface-border);
+  border-radius: 999px;
+  padding: 0.35rem 0.75rem;
+  backdrop-filter: blur(10px);
+}
+
+.pitch-btn {
+  background: none;
+  border: 1px solid var(--surface-border);
+  border-radius: 50%;
+  width: 2.2rem;
+  height: 2.2rem;
+  color: var(--text-primary);
+  font-size: 1rem;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+.pitch-btn:hover,
+.pitch-btn:active {
+  border-color: var(--accent);
+}
+
+.pitch-reset {
+  font-size: 0.85rem;
+  opacity: 0.7;
+}
+
+.pitch-reset:hover {
+  opacity: 1;
+}
+
+.pitch-display {
+  font-size: 0.85rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-primary);
+  min-width: 3.5rem;
+  text-align: center;
+  pointer-events: none;
+}
+
+/* ── Gear button ───────────────────────────── */
+
+.gear-btn {
+  position: fixed;
+  bottom: 1.25rem;
+  left: 1.25rem;
+  z-index: 2;
+  width: 2.5rem;
+  height: 2.5rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 50%;
+  background: rgba(15, 23, 42, 0.85);
+  color: var(--text-primary);
+  font-size: 1.2rem;
+  cursor: pointer;
+  backdrop-filter: blur(10px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: border-color 0.2s ease;
+}
+
+.gear-btn:hover {
+  border-color: var(--accent);
+}
+
+/* ── Editor overlay ────────────────────────── */
+
+.editor-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 10;
+  background: rgba(5, 6, 15, 0.75);
+  display: flex;
+  justify-content: flex-end;
+  animation: fadeIn 0.2s ease;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.editor-panel {
+  width: min(420px, 100vw);
+  height: 100%;
+  overflow-y: auto;
+  background: #0f172a;
+  border-left: 1px solid var(--surface-border);
+  padding: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+  animation: slideIn 0.25s ease;
+}
+
+@keyframes slideIn {
+  from { transform: translateX(100%); }
+  to { transform: translateX(0); }
+}
+
+.editor-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.editor-header h2 {
+  margin: 0;
+  font-size: 1.15rem;
+}
+
+.editor-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1.2rem;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.editor-close:hover {
+  color: var(--text-primary);
+}
+
+.editor-row {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.editor-row label {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.editor-row input[type="text"] {
+  border: 1px solid var(--surface-border);
+  border-radius: 0.5rem;
+  padding: 0.5rem 0.75rem;
+  background: rgba(15, 23, 42, 0.6);
+  color: var(--text-primary);
+  font-size: 0.95rem;
+}
+
+.editor-buttons-header {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-top: 0.5rem;
+}
+
+.editor-card {
+  border: 1px solid var(--surface-border);
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  background: rgba(30, 41, 59, 0.5);
+}
+
+.editor-card input[type="text"] {
+  border: 1px solid var(--surface-border);
+  border-radius: 0.4rem;
+  padding: 0.4rem 0.6rem;
+  background: rgba(15, 23, 42, 0.6);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.editor-color-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.editor-color-row input[type="color"] {
+  width: 2rem;
+  height: 1.6rem;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.3rem;
+  padding: 0;
+  cursor: pointer;
+  background: none;
+}
+
+.editor-color-label {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+}
+
+.editor-sound-row {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.editor-sound-name {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+
+.editor-upload-btn {
+  background: none;
+  border: 1px solid var(--surface-border);
+  border-radius: 0.4rem;
+  padding: 0.25rem 0.5rem;
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.editor-upload-btn:hover {
+  border-color: var(--accent);
+}
+
+.editor-actions {
+  display: flex;
+  gap: 0.35rem;
+}
+
+.editor-actions button {
+  border: 1px solid var(--surface-border);
+  border-radius: 0.35rem;
+  padding: 0.25rem 0.5rem;
+  background: rgba(15, 23, 42, 0.6);
+  color: var(--text-primary);
+  cursor: pointer;
+  font-size: 0.8rem;
+}
+
+.editor-actions button:hover:not(:disabled) {
+  border-color: var(--accent);
+}
+
+.editor-actions button:disabled {
+  opacity: 0.3;
+  cursor: not-allowed;
+}
+
+.editor-remove-btn {
+  color: #fca5a5 !important;
+  margin-left: auto;
+}
+
+.editor-add-btn {
+  border: 1px dashed var(--surface-border);
+  border-radius: 0.75rem;
+  padding: 0.7rem;
+  background: none;
+  color: var(--text-muted);
+  cursor: pointer;
+  font-size: 0.9rem;
+}
+
+.editor-add-btn:hover {
+  border-color: var(--accent);
+  color: var(--text-primary);
+}
+
+.editor-save-btn {
+  border: none;
+  border-radius: 0.75rem;
+  padding: 0.75rem;
+  background: var(--accent);
+  color: white;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 600;
+  margin-top: 0.5rem;
+}
+
+.editor-save-btn:hover:not(:disabled) {
+  background: var(--accent-hover);
+}
+
+.editor-save-btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+@media (max-width: 720px) {
   .sound-button {
     min-height: 5.5rem;
   }
 }
 
 @media (max-width: 420px) {
-  .soundboard-grid {
-    grid-template-columns: 1fr !important;
+  .sound-button {
+    min-height: 4.5rem;
   }
 }

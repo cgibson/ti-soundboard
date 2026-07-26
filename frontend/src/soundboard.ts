@@ -110,7 +110,6 @@ export function renderSoundboard(
 
   const grid = document.createElement("main");
   grid.className = "soundboard-grid";
-  grid.style.gridTemplateColumns = `repeat(${config.buttons_horizontal}, minmax(0, 1fr))`;
 
   config.buttons.forEach((button, index) => {
     grid.appendChild(createSoundButton(button, index, audioManager));
@@ -119,8 +118,19 @@ export function renderSoundboard(
   root.appendChild(grid);
 }
 
-export async function initSoundboard(appRoot: HTMLElement): Promise<void> {
+export async function initSoundboard(appRoot: HTMLElement): Promise<{ audioManager: AudioManager; config: ConfigResponse }> {
   const audioManager = new AudioManager();
   const config = await fetchConfig();
   renderSoundboard(appRoot, config, audioManager);
+
+  // Preload all sound files into Cache API for offline playback
+  const status = appRoot.querySelector(".reload-status");
+  if (status) status.textContent = "Caching sounds…";
+  const urls = config.buttons.map((b) => b.sound_url);
+  await audioManager.preload(urls, (loaded, total) => {
+    if (status) status.textContent = `Caching sounds… ${loaded}/${total}`;
+  });
+  if (status) status.textContent = "";
+
+  return { audioManager, config };
 }

@@ -30,7 +30,6 @@ def app_env(tmp_path: Path) -> tuple[TestClient, Path, Path, Path]:
         yaml.dump(
             {
                 "title": "Test Board",
-                "buttons_horizontal": 2,
                 "buttons": [
                     {"text": "Alpha", "soundfile": "alpha.wav"},
                     {"text": "Beta", "soundfile": "alpha.wav", "image": "beta.png"},
@@ -57,7 +56,6 @@ def test_get_config_returns_urls(app_env: tuple[TestClient, Path, Path, Path]) -
     assert response.status_code == 200
     payload = response.json()
     assert payload["title"] == "Test Board"
-    assert payload["buttons_horizontal"] == 2
     assert payload["buttons"][0]["sound_url"] == "/sounds/alpha.wav"
     assert payload["buttons"][1]["image_url"] == "/icons/beta.png"
 

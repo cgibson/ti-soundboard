@@ -12,7 +12,6 @@ from soundbar.models import DEFAULT_BUTTON_COLOR, DEFAULT_TEXT_COLOR, DEFAULT_TI
 @pytest.fixture
 def sample_config_path(tmp_path: Path) -> Path:
     config = {
-        "buttons_horizontal": 2,
         "buttons": [
             {"text": "Alpha", "soundfile": "alpha.wav"},
             {
@@ -33,7 +32,6 @@ def test_load_config_applies_defaults(sample_config_path: Path) -> None:
     store = ConfigStore(sample_config_path)
     config = store.get()
     assert config.title == DEFAULT_TITLE
-    assert config.buttons_horizontal == 2
     assert config.buttons[0].text_color == DEFAULT_TEXT_COLOR
     assert config.buttons[0].button_color == DEFAULT_BUTTON_COLOR
 

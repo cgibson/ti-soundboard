@@ -5,7 +5,6 @@ export class GalaxyBackground {
   private angle = 0;
 
   private readonly stars: Array<{ x: number; y: number; size: number; alpha: number }> = [];
-  private readonly nebulae: Array<{ x: number; y: number; radius: number; color: string }> = [];
 
   constructor(container: HTMLElement) {
     this.canvas = document.createElement("canvas");
@@ -14,24 +13,10 @@ export class GalaxyBackground {
     container.prepend(this.canvas);
 
     const context = this.canvas.getContext("2d");
-    if (!context) {
-      throw new Error("Canvas 2D context unavailable");
-    }
+    if (!context) throw new Error("Canvas 2D context unavailable");
     this.ctx = context;
-    this.seed();
-    window.addEventListener("resize", this.handleResize);
-    this.handleResize();
-    this.animate();
-  }
 
-  destroy(): void {
-    cancelAnimationFrame(this.animationId);
-    window.removeEventListener("resize", this.handleResize);
-    this.canvas.remove();
-  }
-
-  private seed(): void {
-    for (let i = 0; i < 220; i += 1) {
+    for (let i = 0; i < 220; i++) {
       this.stars.push({
         x: Math.random(),
         y: Math.random(),
@@ -40,54 +25,49 @@ export class GalaxyBackground {
       });
     }
 
-    this.nebulae.push(
-      { x: 0.25, y: 0.35, radius: 280, color: "rgba(88, 28, 135, 0.18)" },
-      { x: 0.72, y: 0.28, radius: 240, color: "rgba(30, 64, 175, 0.16)" },
-      { x: 0.55, y: 0.72, radius: 260, color: "rgba(6, 95, 70, 0.14)" },
-    );
+    const resize = () => {
+      this.canvas.width = window.innerWidth;
+      this.canvas.height = window.innerHeight;
+    };
+    window.addEventListener("resize", resize);
+    resize();
+    this.animate();
   }
 
-  private handleResize = (): void => {
-    this.canvas.width = window.innerWidth;
-    this.canvas.height = window.innerHeight;
-  };
+  destroy(): void {
+    cancelAnimationFrame(this.animationId);
+    this.canvas.remove();
+  }
 
   private animate = (): void => {
     const { width, height } = this.canvas;
     this.ctx.fillStyle = "#05060f";
     this.ctx.fillRect(0, 0, width, height);
 
-    const centerX = width / 2;
-    const centerY = height / 2;
-
-    for (const nebula of this.nebulae) {
-      const gradient = this.ctx.createRadialGradient(
-        nebula.x * width,
-        nebula.y * height,
-        0,
-        nebula.x * width,
-        nebula.y * height,
-        nebula.radius,
-      );
-      gradient.addColorStop(0, nebula.color);
-      gradient.addColorStop(1, "rgba(0, 0, 0, 0)");
-      this.ctx.fillStyle = gradient;
+    const nebulae = [
+      { x: 0.25, y: 0.35, r: 280, c: "rgba(88, 28, 135, 0.18)" },
+      { x: 0.72, y: 0.28, r: 240, c: "rgba(30, 64, 175, 0.16)" },
+      { x: 0.55, y: 0.72, r: 260, c: "rgba(6, 95, 70, 0.14)" },
+    ];
+    for (const n of nebulae) {
+      const g = this.ctx.createRadialGradient(n.x * width, n.y * height, 0, n.x * width, n.y * height, n.r);
+      g.addColorStop(0, n.c);
+      g.addColorStop(1, "rgba(0,0,0,0)");
+      this.ctx.fillStyle = g;
       this.ctx.fillRect(0, 0, width, height);
     }
 
-    this.ctx.save();
-    this.ctx.translate(centerX, centerY);
-    this.ctx.rotate(this.angle);
-    this.ctx.translate(-centerX, -centerY);
-
+    const cx = width / 2, cy = height / 2;
     for (const star of this.stars) {
-      this.ctx.fillStyle = `rgba(255, 255, 255, ${star.alpha})`;
+      const dx = star.x * width - cx, dy = star.y * height - cy;
+      const cos = Math.cos(this.angle), sin = Math.sin(this.angle);
+      const rx = cx + dx * cos - dy * sin, ry = cy + dx * sin + dy * cos;
+      this.ctx.fillStyle = `rgba(255,255,255,${star.alpha})`;
       this.ctx.beginPath();
-      this.ctx.arc(star.x * width, star.y * height, star.size, 0, Math.PI * 2);
+      this.ctx.arc(rx, ry, star.size, 0, Math.PI * 2);
       this.ctx.fill();
     }
 
-    this.ctx.restore();
     this.angle += 0.00025;
     this.animationId = requestAnimationFrame(this.animate);
   };

@@ -1,0 +1,15 @@
+{
+  "name": "soundbar-audio",
+  "type": "module",
+  "version": "0.1.0",
+  "files": [
+    "soundbar_audio_bg.wasm",
+    "soundbar_audio.js",
+    "soundbar_audio.d.ts"
+  ],
+  "main": "soundbar_audio.js",
+  "types": "soundbar_audio.d.ts",
+  "sideEffects": [
+    "./snippets/*"
+  ]
+}
