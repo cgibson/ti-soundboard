@@ -13,3 +13,6 @@ venv/
 test-results/
 playwright-report/
 playwright/.cache/
+wasm-engine/target/
+wasm-engine/pkg/
+.wrangler/

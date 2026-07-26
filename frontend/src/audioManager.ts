@@ -1,7 +1,8 @@
+const CACHE_NAME = "sounds-v1";
+
 export class AudioManager {
   private ctx: AudioContext | null = null;
   private readonly instances = new Map<number, AudioBufferSourceNode[]>();
-  private readonly bufferCache = new Map<string, AudioBuffer>();
   private pitch = 0;
 
   private getContext(): AudioContext {
@@ -11,19 +12,35 @@ export class AudioManager {
     return this.ctx;
   }
 
+  private async fetchBytes(url: string): Promise<ArrayBuffer> {
+    const cache = await caches.open(CACHE_NAME);
+    const cached = await cache.match(url);
+    if (cached) return cached.arrayBuffer();
+    const response = await fetch(url);
+    const buf = await response.arrayBuffer();
+    void cache.put(url, response.clone());
+    return buf;
+  }
+
+  /** Preload all sound files into the Cache API. */
+  async preload(soundUrls: string[], onProgress?: (loaded: number, total: number) => void): Promise<void> {
+    let loaded = 0;
+    for (const url of soundUrls) {
+      const cache = await caches.open(CACHE_NAME);
+      if (!(await cache.match(url))) {
+        await cache.put(url, await fetch(url));
+      }
+      loaded++;
+      onProgress?.(loaded, soundUrls.length);
+    }
+  }
+
   async play(buttonIndex: number, soundUrl: string): Promise<void> {
     const ctx = this.getContext();
-    if (ctx.state === "suspended") {
-      await ctx.resume();
-    }
+    if (ctx.state === "suspended") await ctx.resume();
 
-    let buffer = this.bufferCache.get(soundUrl);
-    if (!buffer) {
-      const response = await fetch(soundUrl);
-      const arrayBuffer = await response.arrayBuffer();
-      buffer = await ctx.decodeAudioData(arrayBuffer);
-      this.bufferCache.set(soundUrl, buffer);
-    }
+    const raw = await this.fetchBytes(soundUrl);
+    const buffer = await ctx.decodeAudioData(raw);
 
     const source = ctx.createBufferSource();
     source.buffer = buffer;
@@ -46,9 +63,7 @@ export class AudioManager {
 
   cancel(buttonIndex: number): void {
     const bucket = this.instances.get(buttonIndex) ?? [];
-    for (const source of bucket) {
-      source.stop();
-    }
+    for (const source of bucket) source.stop();
     this.instances.set(buttonIndex, []);
   }
 

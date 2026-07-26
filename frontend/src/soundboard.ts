@@ -118,9 +118,19 @@ export function renderSoundboard(
   root.appendChild(grid);
 }
 
-export async function initSoundboard(appRoot: HTMLElement): Promise<AudioManager> {
+export async function initSoundboard(appRoot: HTMLElement): Promise<{ audioManager: AudioManager; config: ConfigResponse }> {
   const audioManager = new AudioManager();
   const config = await fetchConfig();
   renderSoundboard(appRoot, config, audioManager);
-  return audioManager;
+
+  // Preload all sound files into Cache API for offline playback
+  const status = appRoot.querySelector(".reload-status");
+  if (status) status.textContent = "Caching sounds…";
+  const urls = config.buttons.map((b) => b.sound_url);
+  await audioManager.preload(urls, (loaded, total) => {
+    if (status) status.textContent = `Caching sounds… ${loaded}/${total}`;
+  });
+  if (status) status.textContent = "";
+
+  return { audioManager, config };
 }

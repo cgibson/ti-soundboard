@@ -1,7 +1,13 @@
 import { describe, expect, it, vi } from "vitest";
 import { AudioManager } from "./audioManager";
 
-function mockAudioContext(): { decodeAudioData: ReturnType<typeof vi.fn>; fetch: ReturnType<typeof vi.fn> } {
+function mockEnv() {
+  const cache = {
+    match: vi.fn().mockResolvedValue(undefined),
+    put: vi.fn().mockResolvedValue(undefined),
+  };
+  vi.stubGlobal("caches", { open: vi.fn().mockResolvedValue(cache) });
+
   const mockSource = {
     buffer: null,
     detune: { value: 0 },
@@ -11,27 +17,24 @@ function mockAudioContext(): { decodeAudioData: ReturnType<typeof vi.fn>; fetch:
     onended: null as (() => void) | null,
   };
 
-  const decodeAudioData = vi.fn().mockResolvedValue({} as AudioBuffer);
-
   vi.stubGlobal("AudioContext", vi.fn(() => ({
-    state: "running",
+    state: "running" as AudioContextState,
     resume: vi.fn(),
-    decodeAudioData,
+    decodeAudioData: vi.fn().mockResolvedValue({} as AudioBuffer),
     createBufferSource: vi.fn().mockReturnValue(mockSource),
     destination: {} as AudioDestinationNode,
   })));
 
-  const fetch = vi.fn().mockResolvedValue({
-    arrayBuffer: vi.fn().mockResolvedValue(new ArrayBuffer(0)),
-  });
-  vi.stubGlobal("fetch", fetch);
-
-  return { decodeAudioData, fetch };
+  const arrayBuf = new ArrayBuffer(44);
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue({
+    arrayBuffer: vi.fn().mockResolvedValue(arrayBuf),
+    clone: vi.fn().mockReturnThis(),
+  }));
 }
 
 describe("AudioManager", () => {
   it("tracks multiple overlapping instances", async () => {
-    mockAudioContext();
+    mockEnv();
     const manager = new AudioManager();
 
     await manager.play(0, "/sounds/a.wav");
@@ -40,7 +43,7 @@ describe("AudioManager", () => {
   });
 
   it("cancel clears all instances for a button", async () => {
-    mockAudioContext();
+    mockEnv();
     const manager = new AudioManager();
 
     await manager.play(1, "/sounds/b.wav");
@@ -66,13 +69,14 @@ describe("AudioManager", () => {
     expect(manager.getPitch()).toBe(0);
   });
 
-  it("caches decoded buffers — fetch called once per URL", async () => {
-    const { fetch } = mockAudioContext();
+  it("preload fetches and caches sounds", async () => {
+    mockEnv();
     const manager = new AudioManager();
+    const onProgress = vi.fn();
 
-    await manager.play(0, "/sounds/a.wav");
-    await manager.play(0, "/sounds/a.wav");
-    expect(fetch).toHaveBeenCalledTimes(1);
-    expect(fetch).toHaveBeenCalledWith("/sounds/a.wav");
+    await manager.preload(["/sounds/a.wav", "/sounds/b.wav"], onProgress);
+
+    expect(onProgress).toHaveBeenNthCalledWith(1, 1, 2);
+    expect(onProgress).toHaveBeenNthCalledWith(2, 2, 2);
   });
 });
