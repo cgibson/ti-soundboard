@@ -10,12 +10,9 @@ import type { ConfigResponse } from "./types";
 
 const sampleConfig: ConfigResponse = {
   title: "Twilight Imperium Soundboard",
-  buttons_horizontal: 3,
   buttons: [
     {
       text: "One",
-      soundfile: "one.wav",
-      image: null,
       text_color: "#f0f0f0",
       button_color: "#666666",
       sound_url: "/sounds/one.wav",
@@ -23,8 +20,6 @@ const sampleConfig: ConfigResponse = {
     },
     {
       text: "Two",
-      soundfile: "two.wav",
-      image: "two.png",
       text_color: "#ffffff",
       button_color: "#aa0000",
       sound_url: "/sounds/two.wav",
@@ -34,11 +29,12 @@ const sampleConfig: ConfigResponse = {
 };
 
 describe("soundboard rendering", () => {
-  it("sets grid columns from buttons_horizontal", () => {
+  it("creates a grid with soundboard-grid class", () => {
     const root = document.createElement("div");
     renderSoundboard(root, sampleConfig, new AudioManager());
     const grid = root.querySelector(".soundboard-grid") as HTMLElement;
-    expect(grid.style.gridTemplateColumns).toBe("repeat(3, minmax(0, 1fr))");
+    expect(grid).not.toBeNull();
+    expect(grid.style.gridTemplateColumns).toBe("");
   });
 
   it("renders text when no image_url", () => {

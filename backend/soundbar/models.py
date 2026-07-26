@@ -1,4 +1,4 @@
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, computed_field, field_validator
 
 DEFAULT_TITLE = "Twilight Imperium Soundboard"
 DEFAULT_TEXT_COLOR = "#f0f0f0"
@@ -11,6 +11,14 @@ class ButtonConfig(BaseModel):
     image: str | None = None
     text_color: str = DEFAULT_TEXT_COLOR
     button_color: str = DEFAULT_BUTTON_COLOR
+
+    @computed_field
+    def sound_url(self) -> str:
+        return f"/sounds/{self.soundfile}"
+
+    @computed_field
+    def image_url(self) -> str | None:
+        return f"/icons/{self.image}" if self.image else None
 
     @field_validator("text", "soundfile")
     @classmethod
@@ -31,16 +39,4 @@ class ButtonConfig(BaseModel):
 
 class SoundboardConfig(BaseModel):
     title: str = DEFAULT_TITLE
-    buttons_horizontal: int = Field(ge=1)
     buttons: list[ButtonConfig] = Field(min_length=1)
-
-
-class ButtonConfigWithUrls(ButtonConfig):
-    sound_url: str
-    image_url: str | None = None
-
-
-class ConfigResponse(BaseModel):
-    title: str
-    buttons_horizontal: int
-    buttons: list[ButtonConfigWithUrls]
